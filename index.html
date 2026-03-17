@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Arl Font</title>
+
+<style>
+@font-face {
+    font-family: 'MyCustomFont';
+    src: url('arlfont.ttf');
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(135deg, #eef2f7, #dbe4f0);
+}
+
+/* LAYOUT */
+.app {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    padding: 20px;
+    overflow-y: auto;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid rgba(0,0,0,0.05);
+}
+
+/* TITLE */
+.title {
+    font-family: 'MyCustomFont';
+    font-size: 80px;
+    text-align: center;
+    margin-bottom: 15px;
+    letter-spacing: 3px;
+
+    background: linear-gradient(90deg, #000, #007bff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 7px;
+}
+
+/* SECTIONS */
+.section {
+    background: rgba(255,255,255,0.6);
+    padding: 15px;
+    border-radius: 14px;
+    margin-bottom: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+/* INPUTS */
+textarea {
+    width: 100%;
+    height: 90px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    resize: none;
+}
+
+input, select {
+    width: 100%;
+    margin-top: 5px;
+    padding: 9px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: block;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+
+    background: linear-gradient(135deg, #007bff, #00c6ff);
+    color: white;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+/* PREVIEW */
+.preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #dfe6ee;
+}
+
+canvas {
+    max-width: 90%;
+    max-height: 90%;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    padding: 20px;
+}
+
+/* MOBILE FIX */
+@media (max-width: 768px) {
+    .app {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+    }
+
+    .sidebar {
+        max-height: 50vh;
+    }
+
+    .preview {
+        height: 50vh;
+    }
+
+    canvas {
+        max-width: 95%;
+        max-height: 95%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <h2 class="title">Arl Font</h2>
+
+    <div class="section">
+        <textarea id="textInput">write something</textarea>
+    </div>
+
+    <div class="section">
+        <label>Font Size
+            <input type="number" id="fontSize" value="120">
+        </label>
+
+        <label>Line Spacing
+            <input type="number" id="lineHeight" value="1.2" step="0.1">
+        </label>
+
+        <label>Alignment
+            <select id="textAlign">
+                <option value="center">Center</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="section">
+        <label>Color Mode
+            <select id="colorMode">
+                <option value="rainbow">Rainbow</option>
+                <option value="single">Single Color</option>
+                <option value="gradient">Gradient</option>
+                <option value="palette">Palette Mix</option>
+            </select>
+        </label>
+
+        <label>Main Color
+            <input type="color" id="singleColor" value="#000000">
+        </label>
+
+        <label>Gradient Color
+            <input type="color" id="gradientColor" value="#0000ff">
+        </label>
+
+        <label>Palette
+            <input type="text" id="paletteInput" placeholder="#ff0000,#00ff00,#0000ff">
+        </label>
+    </div>
+
+    <div class="section">
+        <label>Background
+            <select id="bgMode">
+                <option value="none">Transparent</option>
+                <option value="color">Color</option>
+            </select>
+        </label>
+
+        <label>Background Color
+            <input type="color" id="bgColor" value="#ffffff">
+        </label>
+    </div>
+
+    <div class="section">
+        <label>Export Quality
+            <select id="quality">
+                <option value="2">Normal</option>
+                <option value="4" selected>HD</option>
+                <option value="6">Ultra HD</option>
+            </select>
+        </label>
+
+        <button onclick="downloadImage()">Download Image</button>
+    </div>
+
+</div>
+
+<!-- PREVIEW -->
+<div class="preview">
+    <canvas id="canvas"></canvas>
+</div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const textInput = document.getElementById('textInput');
+const fontSizeInput = document.getElementById('fontSize');
+const textAlignInput = document.getElementById('textAlign');
+const lineHeightInput = document.getElementById('lineHeight');
+
+const colorMode = document.getElementById('colorMode');
+const singleColor = document.getElementById('singleColor');
+const gradientColor = document.getElementById('gradientColor');
+const paletteInput = document.getElementById('paletteInput');
+
+const bgMode = document.getElementById('bgMode');
+const bgColor = document.getElementById('bgColor');
+
+const qualityInput = document.getElementById('quality');
+
+/* COLOR */
+function getColor(i, total) {
+    if (colorMode.value === "single") return singleColor.value;
+
+    if (colorMode.value === "gradient") {
+        const start = hexToRgb(singleColor.value);
+        const end = hexToRgb(gradientColor.value);
+        const ratio = i / total;
+
+        return `rgb(
+            ${start.r + (end.r - start.r) * ratio},
+            ${start.g + (end.g - start.g) * ratio},
+            ${start.b + (end.b - start.b) * ratio}
+        )`;
+    }
+
+    if (colorMode.value === "palette") {
+        const colors = paletteInput.value.split(',');
+        return colors[Math.floor(Math.random() * colors.length)] || "#000";
+    }
+
+    return `hsl(${Math.random()*360},90%,40%)`;
+}
+
+function hexToRgb(hex) {
+    const bigint = parseInt(hex.slice(1), 16);
+    return {
+        r: (bigint >> 16) & 255,
+        g: (bigint >> 8) & 255,
+        b: bigint & 255
+    };
+}
+
+/* DRAW */
+function draw() {
+    const lines = textInput.value.split('\n');
+    const size = parseInt(fontSizeInput.value);
+    const lineHeight = size * parseFloat(lineHeightInput.value);
+    const scale = parseInt(qualityInput.value);
+
+    ctx.font = `${size * scale}px MyCustomFont`;
+
+    let maxWidth = 0;
+
+    lines.forEach(line => {
+        const w = ctx.measureText(line).width;
+        if (w > maxWidth) maxWidth = w;
+    });
+
+    const padding = 40 * scale;
+
+    canvas.width = maxWidth + padding * 2;
+    canvas.height = (lines.length * lineHeight * scale) + padding * 2;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = `${size * scale}px MyCustomFont`;
+    ctx.textBaseline = "middle";
+
+    /* BACKGROUND */
+    if (bgMode.value === "color") {
+        ctx.fillStyle = bgColor.value;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    lines.forEach((line, i) => {
+        let x = padding;
+
+        if (textAlignInput.value === "center")
+            x = (canvas.width - ctx.measureText(line).width) / 2;
+
+        if (textAlignInput.value === "right")
+            x = canvas.width - ctx.measureText(line).width - padding;
+
+        let y = padding + (i * lineHeight * scale) + (size * scale / 2);
+
+        let index = 0;
+
+        for (const char of line) {
+            ctx.fillStyle = getColor(index, line.length);
+            ctx.fillText(char, x, y);
+            x += ctx.measureText(char).width;
+            index++;
+        }
+    });
+}
+
+/* DOWNLOAD */
+function downloadImage() {
+    const link = document.createElement('a');
+    link.download = "arl-font.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}
+
+/* LIVE UPDATE */
+document.querySelectorAll("input, textarea, select")
+.forEach(el => el.addEventListener("input", draw));
+
+document.fonts.ready.then(draw);
+</script>
+
+</body>
+</html>
