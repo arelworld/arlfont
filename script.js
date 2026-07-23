@@ -16,7 +16,7 @@ const bgColor = document.getElementById('bgColor');
 
 const qualityInput = document.getElementById('quality');
 
-/* COLOR */
+
 function getColor(i, total) {
     if (colorMode.value === "single") return singleColor.value;
 
@@ -49,7 +49,7 @@ function hexToRgb(hex) {
     };
 }
 
-/* DRAW */
+
 function draw() {
     const lines = textInput.value.split('\n');
     const size = parseInt(fontSizeInput.value);
@@ -74,7 +74,7 @@ function draw() {
     ctx.font = `${size * scale}px MyCustomFont`;
     ctx.textBaseline = "middle";
 
-    /* BACKGROUND */
+ 
     if (bgMode.value === "color") {
         ctx.fillStyle = bgColor.value;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -102,7 +102,7 @@ function draw() {
     });
 }
 
-/* DOWNLOAD */
+
 function downloadImage() {
     const link = document.createElement('a');
     link.download = "arl-font.png";
@@ -110,7 +110,7 @@ function downloadImage() {
     link.click();
 }
 
-/* LIVE UPDATE */
+
 document.querySelectorAll("input, textarea, select")
 .forEach(el => el.addEventListener("input", draw));
 
